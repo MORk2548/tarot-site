@@ -95,7 +95,7 @@ function cut() {
     zone.firstChild.append(e)
   })
 }
-function show(v, fh) { ['pick', 'cards', 'read'].forEach(k => $('#' + k + 'v').classList.toggle('hide', k != v)); document.body.style.overflow = v == 'tent' ? '' : 'hidden'; document.body.classList.toggle('ovopen', v != 'tent'); if (!fh) location.hash = v == 'tent' ? '' : v; $('#' + (v == 'tent' ? 'scene' : v + 'v')).scrollTop = 0 }
+function show(v, fh) { if (v == 'tent' && !$('#pickv').classList.contains('hide')) { stack(); how(0) } ['pick', 'cards', 'read'].forEach(k => $('#' + k + 'v').classList.toggle('hide', k != v)); document.body.style.overflow = v == 'tent' ? '' : 'hidden'; document.body.classList.toggle('ovopen', v != 'tent'); if (!fh) location.hash = v == 'tent' ? '' : v; $('#' + (v == 'tent' ? 'scene' : v + 'v')).scrollTop = 0 }
 onhashchange = () => { const h = location.hash.slice(1); show(h == 'cards' ? 'cards' : (h == 'pick' && N) ? 'pick' : (h == 'read' && $('#rzone').firstChild) ? 'read' : 'tent', 1) };
 function spread() {
   pick = []; const g = $('#pgrid'); g.innerHTML = '';
@@ -115,7 +115,7 @@ $('#cfil').onclick = e => { const k = e.target.dataset.k; if (k) buildCards(k) }
 function buildCards(f = 'all') { document.querySelectorAll('#cfil .pill').forEach(b => b.classList.toggle('on', b.dataset.k == f)); $('#cgrid').innerHTML = C.map((c, i) => (f == 'all' || f == grp(i)) ? `<article class="ci"><img src="${IMG[i]}" alt="${EN[i]}" loading="lazy"><div><h3>${i < 22 ? i + ' · ' : ''}${c[1]} ${c[0]}<span class="tag tg${c[2]}">${TG[c[2]]}</span></h3><small>${EN[i]}</small><p><b>ไพ่ปกติ:</b> ${c[3]}</p><p><b>ไพ่กลับหัว:</b> ${c[4]}</p><p>🎯 <b>Aim Valo:</b> ${AIM[i][0]} <small>(กลับหัว: ${AIM[i][1]})</small></p></div></article>` : '').join('') }
 buildCards();
 $('#bk').onclick = () => show('cards'); $('#cback').onclick = () => show('tent');
-$('#pback').onclick = () => { show('tent'); how(0) };
+$('#pback').onclick = () => show('tent');
 $('#pgo').onclick = arrange; const hint = t => $('#rhint').textContent = t;
 $('#rnew').onclick = () => { reset(); show('tent') };
 function arrange() {
