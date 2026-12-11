@@ -144,11 +144,13 @@
         const t0 = performance.now(), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
         // ม่านปิดทับเต็มจอจนกว่าจะกดเปิด ไม่ต้องวาดเต็นท์ที่มองไม่เห็น แค่คอมไพล์ shader ไว้ก่อน ตอนเปิดม่านจะได้ไม่กระตุก
         const cur = document.getElementById('curtain'); r.compile(sc, cam);
+        // ผู้ใช้ตั้งค่าลดการเคลื่อนไหว: ฉากนิ่งที่ t=1 ไม่บินกล้อง ไม่ขยับตามเมาส์/การเอียง ไม่สั่นไฟเทียน เหมือนที่ CSS ปิด animation
+        const still = matchMedia('(prefers-reduced-motion:reduce)');
         (function loop() {
             requestAnimationFrame(loop);
             if (cur && !cur.classList.contains('open')) return;
-            const now = performance.now(), t = (now - t0) / 1000; cx += (mx - cx) * .04; boost *= .985;
-            const k = 1 - (intro < 0 ? 0 : io(Math.min(1, (now - intro) / 3200)));
+            const rm = still.matches, now = performance.now(), t = rm ? 1 : (now - t0) / 1000; cx = rm ? 0 : cx + (mx - cx) * .04; boost *= .985;
+            const k = rm ? 0 : 1 - (intro < 0 ? 0 : io(Math.min(1, (now - intro) / 3200)));
             cam.position.set(cx * 1.6 + k * 1.2, 3.4 + k * 2.2, base.z + k * 5); cam.lookAt(0, base.ly + k * .6, .5);
             tl.position.y = Math.sin(t * 1.2) * .03; head.rotation.y = cx * .7; head.rotation.z = Math.sin(t * .8) * .04 + (mood == 2 ? Math.sin(t * 9) * .015 : 0);
             if (mood == 0) tl.position.y += Math.abs(Math.sin(t * 4)) * .04;
@@ -158,7 +160,7 @@
             ball.material.emissiveIntensity = .8 + Math.sin(t * 2) * .2 + boost * 1.6; bl.intensity = 1.6 + Math.sin(t * 2) * .3 + boost * 2.5;
             core.rotation.set(t * .7, t * 1.1, 0); core.material.opacity = .5 + .3 * Math.sin(t * 3) + boost * .3;
             gem.material.emissiveIntensity = brooch.material.emissiveIntensity = 1 + Math.sin(t * 2.5) * .4 + boost * 2;
-            fls.forEach(([f, l]) => { const q = .85 + Math.random() * .3; f.scale.set(q, 1.7 * q, q); l.intensity = 1.2 * q });
+            fls.forEach(([f, l]) => { const q = rm ? 1 : .85 + Math.random() * .3; f.scale.set(q, 1.7 * q, q); l.intensity = 1.2 * q });
             pts.rotation.y = t * .03; pts.position.y = Math.sin(t * .5) * .1;
             if (!document.body.classList.contains('ovopen')) r.render(sc, cam);
             else if (pr && ptc.offsetParent) pr.render(sc, pcam)
