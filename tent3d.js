@@ -146,6 +146,9 @@
         const cur = document.getElementById('curtain'); r.compile(sc, cam);
         // ผู้ใช้ตั้งค่าลดการเคลื่อนไหว: ฉากนิ่งที่ t=1 ไม่บินกล้อง ไม่ขยับตามเมาส์/การเอียง ไม่สั่นไฟเทียน เหมือนที่ CSS ปิด animation
         const still = matchMedia('(prefers-reduced-motion:reduce)');
+        // iOS 13+ ส่ง deviceorientation ก็ต่อเมื่อขอสิทธิ์ระหว่างที่ผู้ใช้แตะ จึงขอตอนกดเปิดม่าน ถ้าปฏิเสธก็แค่ไม่มีเอฟเฟกต์เอียง
+        const go = document.getElementById('go'), DOE = window.DeviceOrientationEvent;
+        if (go && DOE && typeof DOE.requestPermission == 'function') go.addEventListener('click', () => { if (!still.matches) DOE.requestPermission().catch(() => { }) }, { once: true });
         (function loop() {
             requestAnimationFrame(loop);
             if (cur && !cur.classList.contains('open')) return;
