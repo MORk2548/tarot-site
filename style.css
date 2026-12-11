@@ -1011,6 +1011,14 @@ body.g3 #pt {
     transition: .3s
 }
 
+#rshare {
+    margin-left: auto
+}
+
+#readv:not(.rd) #rshare {
+    display: none
+}
+
 #readv.rd {
     --rw: clamp(60px, min(19vw, 13vh), 108px)
 }
