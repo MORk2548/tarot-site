@@ -81,6 +81,8 @@ function say(t, o = [], back) {
 // ไพ่และกองไพ่ที่แตะได้เป็น div จึงต้องบอก screen reader ว่าเป็นปุ่ม และให้ Enter/Space กดได้
 const btn = (e, label) => { e.tabIndex = 0; e.setAttribute('role', 'button'); e.setAttribute('aria-label', label); return e };
 addEventListener('keydown', e => { if ((e.key == 'Enter' || e.key == ' ') && e.target.matches('[role=button]')) { e.preventDefault(); e.target.click() } });
+// Escape = ปุ่ม "← กลับ" ของหน้าที่เปิดอยู่ หน้าผลคำทำนายไม่มีปุ่มกลับ (ทางออกเดียวคือดูดวงใหม่ซึ่งล้างผล) จึงไม่ทำอะไร
+addEventListener('keydown', e => { const b = e.key == 'Escape' && $('.ov:not(.hide) header [id$=back]'); if (b) { e.preventDefault(); b.click() } });
 const stack = () => { zone.innerHTML = '<div class="stack"></div>'; for (let i = 0; i < 9; i++)zone.firstChild.append(card(0, 0, 0, 1)) };
 function card(i, rev, face, lite) { const d = document.createElement('div'); d.className = 'c' + (face ? ' flip' : ''); const c = C[i]; d.innerHTML = `<div class="in"><div class="bk"></div><div class="fr${rev ? ' rv' : ''}" data-i="${i}">${lite ? '' : `<img src="${IMG[i]}" alt="${c[0]}">`}</div></div>`; return d }
 function reset() {
