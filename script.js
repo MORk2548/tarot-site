@@ -156,4 +156,6 @@ $('#go').onclick = () => {
   if (window.tentCurtain && document.body.classList.contains('cur3d')) { tentCurtain.open(() => q.style.display = 'none'); return }
   setTimeout(() => q.style.display = 'none', 3600)
 };
+// ปุ่มถูกปิดไว้ใน HTML จนกว่าสคริปต์จะโหลดเสร็จ จะได้ไม่มีใครกดแล้วไม่เกิดอะไรขึ้น
+$('#go').disabled = false; $('#go').textContent = '▶ เปิดม่านเข้าเต็นท์';
 reset();

@@ -743,6 +743,17 @@ body {
     animation: shine 2.6s infinite
 }
 
+#enter button:disabled {
+    cursor: wait;
+    opacity: .7;
+    transform: none;
+    animation: none
+}
+
+#enter button:disabled:after {
+    animation: none
+}
+
 @keyframes shine {
     60%, 100% {
         translate: 120% 0
