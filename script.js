@@ -137,6 +137,13 @@ $('#bk').onclick = () => show('cards'); $('#cback').onclick = () => show('tent')
 $('#pback').onclick = () => show('tent');
 $('#pgo').onclick = arrange; const hint = t => $('#rhint').textContent = t;
 $('#rnew').onclick = () => { show('tent'); reset() };
+// แชร์ผลผ่านเมนูแชร์ของเครื่อง ถ้าไม่มีให้คัดลอกข้อความแทน กดยกเลิกในเมนูแชร์ไม่ต้องแจ้งอะไร
+let shareText = '';
+$('#rshare').onclick = async () => {
+  const url = location.origin + location.pathname, text = shareText + '\n';
+  if (navigator.share) { try { await navigator.share({ title: document.title, text, url }) } catch (e) { if (e.name != 'AbortError') hint('แชร์ไม่สำเร็จ ลองใหม่อีกครั้งนะ') } return }
+  try { await navigator.clipboard.writeText(text + url); hint('คัดลอกผลคำทำนายแล้ว วางส่งให้เพื่อนได้เลย') } catch (e) { hint('คัดลอกไม่ได้ ลองแคปหน้าจอแทนนะ') }
+};
 function arrange() {
   window.tentMood && tentMood(1);
   const cs = pick.map(c => ({ i: +c.querySelector('.fr').dataset.i, rev: c.querySelector('.fr').classList.contains('rv') }));
@@ -152,7 +159,8 @@ function reading(cs) {
   window.tentFx && tentFx(); let s = 0, h = `<h2>คำทำนาย · ${T[topic][1]}</h2>`;
   cs.forEach((x, k) => { const c = C[x.i]; s += c[2] * (x.rev ? -1 : 1); h += `<p><b>${PS()[N][k]} — ${c[1]} ${c[0]}${x.rev ? ' (ไพ่กลับหัว)' : ''}</b><br>${topic == 'aim' ? AIM[x.i][+x.rev] : (x.rev ? c[4] : c[3])}</p>` });
   const t = s > 0 ? 0 : s < 0 ? 2 : 1, st = Math.round(3 + 2 * s / N); window.tentMood && tentMood(t);
-  h += `<p class="s">สรุป: ${rnd([V[topic][t], ...VX[topic][t]])}</p>`;
+  const sum = rnd([V[topic][t], ...VX[topic][t]]); h += `<p class="s">สรุป: ${sum}</p>`;
+  shareText = [`🔮 ${T[topic][1]} จากเต็นท์ไพ่ทาโร่`, ...cs.map((x, k) => `${PS()[N][k]}: ${C[x.i][0]}${x.rev ? ' (กลับหัว)' : ''}`), `สรุป: ${sum}`, `ระดับดวง ${'★'.repeat(st)}${'☆'.repeat(5 - st)}`].join('\n');
   h += `<div class="luck"><div><span>ระดับดวง</span><b class="stars" role="img" aria-label="${st} จาก 5 ดาว">${'★'.repeat(st)}<i>${'★'.repeat(5 - st)}</i></b></div><div><span>สีมงคล</span><b>${rnd(LUCK_C)}</b></div><div><span>เลขนำโชค</span><b>${Math.random() * 10 | 0}${Math.random() * 10 | 0}</b></div><div><span>ไอเท็มเสริมดวง</span><b>${rnd(LUCK_I)}</b></div></div>`;
   h += `<p>🔮 <b>แม่หมอฝากไว้:</b> ${rnd(ADV[t])}</p><small>ไพ่ทาโร่ใช้เพื่อความบันเทิงและเป็นแรงบันดาลใจ ไม่ใช่คำตัดสินอนาคต</small>`;
   rd.innerHTML = h; rd.classList.remove('hide'); rd.scrollTop = 0; $('#readv').classList.add('rd'); rd.focus({ preventScroll: true });
