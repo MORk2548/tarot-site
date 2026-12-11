@@ -142,8 +142,11 @@
         function fit() { const w = innerWidth, h = innerHeight, a = w / h, p = Math.max(0, 1 - a); r.setSize(w, h, false); cam.aspect = a; cam.fov = 48 + p * 30; base.z = 8.5 + p * 3; base.ly = 3.1 + p * 1.1; cam.updateProjectionMatrix() }
         addEventListener('resize', fit); fit();
         const t0 = performance.now(), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+        // ม่านปิดทับเต็มจอจนกว่าจะกดเปิด ไม่ต้องวาดเต็นท์ที่มองไม่เห็น แค่คอมไพล์ shader ไว้ก่อน ตอนเปิดม่านจะได้ไม่กระตุก
+        const cur = document.getElementById('curtain'); r.compile(sc, cam);
         (function loop() {
             requestAnimationFrame(loop);
+            if (cur && !cur.classList.contains('open')) return;
             const now = performance.now(), t = (now - t0) / 1000; cx += (mx - cx) * .04; boost *= .985;
             const k = 1 - (intro < 0 ? 0 : io(Math.min(1, (now - intro) / 3200)));
             cam.position.set(cx * 1.6 + k * 1.2, 3.4 + k * 2.2, base.z + k * 5); cam.lookAt(0, base.ly + k * .6, .5);
