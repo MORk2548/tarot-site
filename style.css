@@ -347,8 +347,9 @@ body {
 }
 
 .row {
+    --g: clamp(8px, 3vw, 20px);
     display: flex;
-    gap: clamp(8px, 3vw, 20px);
+    gap: var(--g);
     justify-content: center;
     flex-wrap: wrap
 }
@@ -362,8 +363,9 @@ body {
 .lb {
     position: absolute;
     top: 100%;
-    left: -10px;
-    right: -10px;
+    /* ยื่นออกได้แค่ครึ่งช่องว่างระหว่างไพ่ ป้ายข้างกันจึงไม่ทับกัน */
+    left: calc(var(--g) / -2);
+    right: calc(var(--g) / -2);
     margin-top: 6px;
     font-size: .78rem;
     color: var(--gold)
