@@ -67,7 +67,11 @@ for (let i = 22; i < 78; i++) { const c = C[i], k = (i - 22) / 14 | 0; AIM.push(
 const POS = { 1: ["คำตอบ"], 2: ["สถานการณ์", "แนวทาง"], 3: ["อดีต", "ปัจจุบัน", "อนาคต"] };
 const PS = () => POSX[topic] || POS;
 let topic, N, deck, pick = [];
-const sf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a };
+const sf = (a, r = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a };
+// ดวงรายวัน: ทุกคนที่ดูในวันเดียวกัน (ตามเวลาเครื่อง) ได้ไพ่และคำทำนายชุดเดียวกัน ไม่ว่าจะจิ้มไพ่ใบไหน
+const seeded = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.codePointAt(0), 16777619); return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } };
+const today = () => new Date().toLocaleDateString('sv');
+const dailyCards = (day, n) => { const r = seeded(day); return sf([...C.keys()], r).slice(0, n).map(i => ({ i, rev: r() < .3 })) };
 // กล่องข้อความแบบเกม: พิมพ์ทีละตัวอักษร แตะกล่องเพื่อข้าม ตัวเลือกโผล่หลังพิมพ์จบ
 const GS = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
 let typing;
@@ -146,23 +150,25 @@ $('#rshare').onclick = async () => {
 };
 function arrange() {
   window.tentMood && tentMood(1);
-  const cs = pick.map(c => ({ i: +c.querySelector('.fr').dataset.i, rev: c.querySelector('.fr').classList.contains('rv') }));
+  const day = topic == 'daily' && today(), cs = day ? dailyCards(day, N) : pick.map(c => ({ i: +c.querySelector('.fr').dataset.i, rev: c.querySelector('.fr').classList.contains('rv') }));
   const rz = $('#rzone'); rz.innerHTML = '<div class="row"></div>'; rd.classList.add('hide'); $('#readv').classList.remove('rd'); let n = 0;
   cs.forEach((x, k) => {
     const d = btn(card(x.i, x.rev), 'ไพ่ตำแหน่ง' + PS()[N][k] + ' กดเพื่อเปิด'); const l = document.createElement('div'); l.className = 'lb'; l.textContent = PS()[N][k]; d.append(l);
-    d.onclick = () => { if (d.classList.contains('flip')) return; d.classList.add('flip'); l.textContent = C[x.i][0] + " · " + PS()[N][k]; d.setAttribute('aria-label', C[x.i][0] + (x.rev ? ' (ไพ่กลับหัว)' : '') + ' · ' + PS()[N][k]); d.setAttribute('aria-disabled', 'true'); hint(n + 1 < N ? "อีก " + (N - n - 1) + " ใบ แตะเพื่อเปิดต่อ" : "เปิดครบแล้ว… ให้ข้าอ่านให้ฟัง"); if (++n == N) setTimeout(() => reading(cs), 1200) };
+    d.onclick = () => { if (d.classList.contains('flip')) return; d.classList.add('flip'); l.textContent = C[x.i][0] + " · " + PS()[N][k]; d.setAttribute('aria-label', C[x.i][0] + (x.rev ? ' (ไพ่กลับหัว)' : '') + ' · ' + PS()[N][k]); d.setAttribute('aria-disabled', 'true'); hint(n + 1 < N ? "อีก " + (N - n - 1) + " ใบ แตะเพื่อเปิดต่อ" : "เปิดครบแล้ว… ให้ข้าอ่านให้ฟัง"); if (++n == N) setTimeout(() => reading(cs, day), 1200) };
     rz.firstChild.append(d)
   });
   hint("ไพ่ของเจ้าเรียงพร้อมแล้ว แตะที่ไพ่เพื่อเปิดทีละใบ"); show('read')
 }
-function reading(cs) {
+function reading(cs, day) {
+  const r = day ? seeded(day + '#') : Math.random, pk = a => a[r() * a.length | 0];
   window.tentFx && tentFx(); let s = 0, h = `<h2>คำทำนาย · ${T[topic][1]}</h2>`;
+  if (day) h += `<small>ไพ่ประจำวันที่ ${new Date(day + 'T00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'long' })} ดูซ้ำวันนี้ก็ได้ไพ่ชุดเดิม พรุ่งนี้ค่อยมาดูใหม่</small>`;
   cs.forEach((x, k) => { const c = C[x.i]; s += c[2] * (x.rev ? -1 : 1); h += `<p><b>${PS()[N][k]} — ${c[1]} ${c[0]}${x.rev ? ' (ไพ่กลับหัว)' : ''}</b><br>${topic == 'aim' ? AIM[x.i][+x.rev] : (x.rev ? c[4] : c[3])}</p>` });
   const t = s > 0 ? 0 : s < 0 ? 2 : 1, st = Math.round(3 + 2 * s / N); window.tentMood && tentMood(t);
-  const sum = rnd([V[topic][t], ...VX[topic][t]]); h += `<p class="s">สรุป: ${sum}</p>`;
+  const sum = pk([V[topic][t], ...VX[topic][t]]); h += `<p class="s">สรุป: ${sum}</p>`;
   shareText = [`🔮 ${T[topic][1]} จากเต็นท์ไพ่ทาโร่`, ...cs.map((x, k) => `${PS()[N][k]}: ${C[x.i][0]}${x.rev ? ' (กลับหัว)' : ''}`), `สรุป: ${sum}`, `ระดับดวง ${'★'.repeat(st)}${'☆'.repeat(5 - st)}`].join('\n');
-  h += `<div class="luck"><div><span>ระดับดวง</span><b class="stars" role="img" aria-label="${st} จาก 5 ดาว">${'★'.repeat(st)}<i>${'★'.repeat(5 - st)}</i></b></div><div><span>สีมงคล</span><b>${rnd(LUCK_C)}</b></div><div><span>เลขนำโชค</span><b>${Math.random() * 10 | 0}${Math.random() * 10 | 0}</b></div><div><span>ไอเท็มเสริมดวง</span><b>${rnd(LUCK_I)}</b></div></div>`;
-  h += `<p>🔮 <b>แม่หมอฝากไว้:</b> ${rnd(ADV[t])}</p><small>ไพ่ทาโร่ใช้เพื่อความบันเทิงและเป็นแรงบันดาลใจ ไม่ใช่คำตัดสินอนาคต</small>`;
+  h += `<div class="luck"><div><span>ระดับดวง</span><b class="stars" role="img" aria-label="${st} จาก 5 ดาว">${'★'.repeat(st)}<i>${'★'.repeat(5 - st)}</i></b></div><div><span>สีมงคล</span><b>${pk(LUCK_C)}</b></div><div><span>เลขนำโชค</span><b>${r() * 10 | 0}${r() * 10 | 0}</b></div><div><span>ไอเท็มเสริมดวง</span><b>${pk(LUCK_I)}</b></div></div>`;
+  h += `<p>🔮 <b>แม่หมอฝากไว้:</b> ${pk(ADV[t])}</p><small>ไพ่ทาโร่ใช้เพื่อความบันเทิงและเป็นแรงบันดาลใจ ไม่ใช่คำตัดสินอนาคต</small>`;
   rd.innerHTML = h; rd.classList.remove('hide'); rd.scrollTop = 0; $('#readv').classList.add('rd'); rd.focus({ preventScroll: true });
   hint(rnd(BYE))
 }
