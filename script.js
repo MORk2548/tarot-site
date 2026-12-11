@@ -73,11 +73,14 @@ function say(t, o = [], back) {
   if (back) o = [...o, ['← ย้อนกลับ', back, 'back']];
   o.forEach(([l, f, cls], i) => { const x = document.createElement('button'); x.textContent = l; x.onclick = f; x.style.setProperty('--i', i); if (cls) x.className = cls; ch.append(x) });
   const g = GS ? [...GS.segment(t)].map(s => s.segment) : Array.from(t); let i = 0;
-  const end = () => { clearInterval(typing); p.textContent = t; b.classList.add('done') };
+  const end = () => { clearInterval(typing); p.textContent = t; b.classList.add('done'); const a = document.activeElement; if (ch.firstChild && (a == document.body || b.contains(a))) ch.firstChild.focus({ preventScroll: true }) };
   b.onclick = e => { if (!b.classList.contains('done') && !e.target.closest('button')) end() };
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return end();
   typing = setInterval(() => { p.textContent = g.slice(0, ++i).join(''); if (i >= g.length) end() }, 26)
 }
+// ไพ่และกองไพ่ที่แตะได้เป็น div จึงต้องบอก screen reader ว่าเป็นปุ่ม และให้ Enter/Space กดได้
+const btn = (e, label) => { e.tabIndex = 0; e.setAttribute('role', 'button'); e.setAttribute('aria-label', label); return e };
+addEventListener('keydown', e => { if ((e.key == 'Enter' || e.key == ' ') && e.target.matches('[role=button]')) { e.preventDefault(); e.target.click() } });
 const stack = () => { zone.innerHTML = '<div class="stack"></div>'; for (let i = 0; i < 9; i++)zone.firstChild.append(card(0, 0, 0, 1)) };
 function card(i, rev, face, lite) { const d = document.createElement('div'); d.className = 'c' + (face ? ' flip' : ''); const c = C[i]; d.innerHTML = `<div class="in"><div class="bk"></div><div class="fr${rev ? ' rv' : ''}" data-i="${i}">${lite ? '' : `<img src="${IMG[i]}" alt="${c[0]}">`}</div></div>`; return d }
 function reset() {
@@ -91,16 +94,25 @@ function cut() {
   say("แตะกองไพ่ทีละกอง ตามลำดับที่เจ้าต้องการ กองที่แตะก่อนจะขึ้นบนสุด", [], () => { stack(); how() }); zone.innerHTML = '<div class="piles"></div>'; const ps = [deck.slice(0, 7), deck.slice(7, 14), deck.slice(14)], ord = [];
   ps.forEach((p, i) => {
     const e = document.createElement('div'); e.className = 'pile'; e.innerHTML = '<div class="stack"></div><span>กอง ' + (i + 1) + '</span>'; for (let k = 0; k < 4; k++) { const c = card(0, 0, 0, 1); c.style.transform = `translate(${k * 2}px,${-k * 2}px)`; e.firstChild.append(c) }
-    e.onclick = () => { ord.push(i); e.classList.add('done'); e.querySelector('span').textContent = 'ลำดับที่ ' + ord.length; if (ord.length == 3) { deck = ord.flatMap(x => ps[x]); say("ตัดไพ่เรียบร้อย ไพ่พร้อมแล้ว"); setTimeout(spread, 1000) } };
+    btn(e, 'กองที่ ' + (i + 1));
+    e.onclick = () => { if (e.classList.contains('done')) return; ord.push(i); e.classList.add('done'); e.setAttribute('aria-disabled', 'true'); e.querySelector('span').textContent = 'ลำดับที่ ' + ord.length; if (ord.length == 3) { deck = ord.flatMap(x => ps[x]); say("ตัดไพ่เรียบร้อย ไพ่พร้อมแล้ว"); setTimeout(spread, 1000) } };
     zone.firstChild.append(e)
   })
 }
-function show(v, fh) { if (v == 'tent' && !$('#pickv').classList.contains('hide')) { stack(); how(0) } ['pick', 'cards', 'read'].forEach(k => $('#' + k + 'v').classList.toggle('hide', k != v)); document.body.style.overflow = v == 'tent' ? '' : 'hidden'; document.body.classList.toggle('ovopen', v != 'tent'); if (!fh) location.hash = v == 'tent' ? '' : v; $('#' + (v == 'tent' ? 'scene' : v + 'v')).scrollTop = 0 }
+function show(v, fh) {
+  const from = ['pick', 'cards', 'read'].find(k => !$('#' + k + 'v').classList.contains('hide'));
+  ['pick', 'cards', 'read'].forEach(k => $('#' + k + 'v').classList.toggle('hide', k != v)); document.body.style.overflow = v == 'tent' ? '' : 'hidden'; document.body.classList.toggle('ovopen', v != 'tent'); if (!fh) location.hash = v == 'tent' ? '' : v;
+  $('#scene').inert = v != 'tent' || !$('#curtain').classList.contains('open');
+  const el = $('#' + (v == 'tent' ? 'scene' : v + 'v')); el.scrollTop = 0;
+  if (v != 'tent') el.focus({ preventScroll: true });
+  else if (from == 'pick') { stack(); how(0) }
+  else if (from == 'cards') $('#bk').focus({ preventScroll: true })
+}
 onhashchange = () => { const h = location.hash.slice(1); show(h == 'cards' ? 'cards' : (h == 'pick' && N) ? 'pick' : (h == 'read' && $('#rzone').firstChild) ? 'read' : 'tent', 1) };
 function spread() {
   pick = []; const g = $('#pgrid'); g.innerHTML = '';
   const upd = () => { $('#pcount').textContent = `เลือกแล้ว ${pick.length}/${N} ใบ`; $('#pgo').disabled = pick.length != N; pick.forEach((c, k) => c.querySelector('.badge').textContent = k + 1) };
-  deck.forEach(i => { const c = card(i, Math.random() < .3, 0, 1); c.onclick = () => { if (c.classList.contains('up')) { pick = pick.filter(x => x != c); c.classList.remove('up'); c.querySelector('.badge').remove() } else if (pick.length < N) { pick.push(c); c.classList.add('up'); const b = document.createElement('div'); b.className = 'badge'; c.append(b) } upd() }; g.append(c) });
+  deck.forEach((i, k) => { const c = btn(card(i, Math.random() < .3, 0, 1), 'ไพ่ใบที่ ' + (k + 1)); c.setAttribute('aria-pressed', 'false'); c.onclick = () => { if (c.classList.contains('up')) { pick = pick.filter(x => x != c); c.classList.remove('up'); c.querySelector('.badge').remove() } else if (pick.length < N) { pick.push(c); c.classList.add('up'); const b = document.createElement('div'); b.className = 'badge'; c.append(b) } c.setAttribute('aria-pressed', c.classList.contains('up')); upd(); if (pick.length == N) $('#pgo').focus({ preventScroll: true }) }; g.append(c) });
   upd(); show('pick'); fitPick()
 }
 function fitPick() { if ($('#pickv').classList.contains('hide')) return; const W = Math.min(900, innerWidth - 24), g = 10, H = innerHeight - 190; let b = 46; for (let w = 112; w >= 46; w -= 2) { const k = Math.floor((W + g) / (w + g)), r = Math.ceil(C.length / k); if (r * (w * 1.66 + g) <= H) { b = w; break } } $('#pickv').style.setProperty('--pk', b + 'px'); $('#pgrid').style.gap = g + 'px' }
@@ -117,14 +129,14 @@ buildCards();
 $('#bk').onclick = () => show('cards'); $('#cback').onclick = () => show('tent');
 $('#pback').onclick = () => show('tent');
 $('#pgo').onclick = arrange; const hint = t => $('#rhint').textContent = t;
-$('#rnew').onclick = () => { reset(); show('tent') };
+$('#rnew').onclick = () => { show('tent'); reset() };
 function arrange() {
   window.tentMood && tentMood(1);
   const cs = pick.map(c => ({ i: +c.querySelector('.fr').dataset.i, rev: c.querySelector('.fr').classList.contains('rv') }));
   const rz = $('#rzone'); rz.innerHTML = '<div class="row"></div>'; rd.classList.add('hide'); $('#readv').classList.remove('rd'); let n = 0;
   cs.forEach((x, k) => {
-    const d = card(x.i, x.rev); const l = document.createElement('div'); l.className = 'lb'; l.textContent = PS()[N][k]; d.append(l);
-    d.onclick = () => { if (d.classList.contains('flip')) return; d.classList.add('flip'); l.textContent = C[x.i][0] + " · " + PS()[N][k]; hint(n + 1 < N ? "อีก " + (N - n - 1) + " ใบ แตะเพื่อเปิดต่อ" : "เปิดครบแล้ว… ให้ข้าอ่านให้ฟัง"); if (++n == N) setTimeout(() => reading(cs), 1200) };
+    const d = btn(card(x.i, x.rev), 'ไพ่ตำแหน่ง' + PS()[N][k] + ' กดเพื่อเปิด'); const l = document.createElement('div'); l.className = 'lb'; l.textContent = PS()[N][k]; d.append(l);
+    d.onclick = () => { if (d.classList.contains('flip')) return; d.classList.add('flip'); l.textContent = C[x.i][0] + " · " + PS()[N][k]; d.setAttribute('aria-label', C[x.i][0] + (x.rev ? ' (ไพ่กลับหัว)' : '') + ' · ' + PS()[N][k]); d.setAttribute('aria-disabled', 'true'); hint(n + 1 < N ? "อีก " + (N - n - 1) + " ใบ แตะเพื่อเปิดต่อ" : "เปิดครบแล้ว… ให้ข้าอ่านให้ฟัง"); if (++n == N) setTimeout(() => reading(cs), 1200) };
     rz.firstChild.append(d)
   });
   hint("ไพ่ของเจ้าเรียงพร้อมแล้ว แตะที่ไพ่เพื่อเปิดทีละใบ"); show('read')
@@ -136,11 +148,11 @@ function reading(cs) {
   h += `<p class="s">สรุป: ${rnd([V[topic][t], ...VX[topic][t]])}</p>`;
   h += `<div class="luck"><div><span>ระดับดวง</span><b class="stars">${'★'.repeat(st)}<i>${'★'.repeat(5 - st)}</i></b></div><div><span>สีมงคล</span><b>${rnd(LUCK_C)}</b></div><div><span>เลขนำโชค</span><b>${Math.random() * 10 | 0}${Math.random() * 10 | 0}</b></div><div><span>ไอเท็มเสริมดวง</span><b>${rnd(LUCK_I)}</b></div></div>`;
   h += `<p>🔮 <b>แม่หมอฝากไว้:</b> ${rnd(ADV[t])}</p><small>ไพ่ทาโร่ใช้เพื่อความบันเทิงและเป็นแรงบันดาลใจ ไม่ใช่คำตัดสินอนาคต</small>`;
-  rd.innerHTML = h; rd.classList.remove('hide'); rd.scrollTop = 0; $('#readv').classList.add('rd');
+  rd.innerHTML = h; rd.classList.remove('hide'); rd.scrollTop = 0; $('#readv').classList.add('rd'); rd.focus({ preventScroll: true });
   hint(rnd(BYE))
 }
 $('#go').onclick = () => {
-  const q = $('#curtain'); q.classList.add('open'); reset(); window.tentIntro && tentIntro();
+  const q = $('#curtain'); q.classList.add('open'); $('#scene').inert = false; $('#go').blur(); reset(); window.tentIntro && tentIntro();
   if (window.tentCurtain && document.body.classList.contains('cur3d')) { tentCurtain.open(() => q.style.display = 'none'); return }
   setTimeout(() => q.style.display = 'none', 3600)
 };

@@ -1138,6 +1138,16 @@ body.cur3d.cfade #cc {
     font-size: .9em
 }
 
+[tabindex="-1"]:focus {
+    outline: 0
+}
+
+[role=button]:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+    border-radius: 8px
+}
+
 #cfil {
     display: flex;
     flex-wrap: wrap;

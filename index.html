@@ -39,7 +39,7 @@
         </div>
     </div>
 
-    <main id="scene">
+    <main id="scene" inert>
         <svg id="teller" viewBox="0 0 200 190" aria-label="แม่หมอสวมฮู้ดปิดหน้า">
             <defs>
                 <linearGradient id="cl" x1="0" y1="0" x2="0" y2="1">
@@ -85,25 +85,25 @@
             <ellipse cx="122" cy="160" rx="7" ry="5" fill="#d9b48f" />
         </svg>
         <div id="tools"> <button class="pill" id="bk"> ความหมายไพ่</button> </div>
-        <div id="bubble"></div>
+        <div id="bubble" aria-live="polite"></div>
         <section id="table">
             <div id="zone"></div>
         </section>
     </main>
 
-    <section id="pickv" class="ov hide">
-        <header><button class="pill" id="pback">← กลับ</button><b id="pcount"></b></header>
+    <section id="pickv" class="ov hide" tabindex="-1" aria-label="เลือกไพ่">
+        <header><button class="pill" id="pback">← กลับ</button><b id="pcount" aria-live="polite"></b></header>
         <p class="hint">ตั้งจิตนึกถึงเรื่องที่อยากรู้ แล้วแตะไพ่ที่ใจเรียกหา (แตะซ้ำเพื่อยกเลิก)</p>
         <div id="pgrid"></div>
         <div class="bar"><button class="pill big" id="pgo" disabled> เปิดไพ่ที่เลือก</button></div>
     </section>
-    <section id="readv" class="ov hide">
+    <section id="readv" class="ov hide" tabindex="-1" aria-label="ไพ่ของคุณ">
         <header><b id="rt"> ไพ่ของคุณ</b><button class="pill" id="rnew"> ดูดวงใหม่</button></header>
-        <div id="rtalk"><canvas id="pt" width="96" height="96"></canvas><p class="hint" id="rhint"></p></div>
+        <div id="rtalk"><canvas id="pt" width="96" height="96" aria-hidden="true"></canvas><p class="hint" id="rhint" aria-live="polite"></p></div>
         <div id="rzone"></div>
-        <div id="read" class="hide"></div>
+        <div id="read" class="hide" tabindex="-1"></div>
     </section>
-    <section id="cardsv" class="ov hide">
+    <section id="cardsv" class="ov hide" tabindex="-1" aria-label="ความหมายไพ่ทาโร่ 78 ใบ">
         <header><button class="pill" id="cback">← กลับเต็นท์</button>
             <h2> ความหมายไพ่ทาโร่ 78 ใบ</h2>
         </header>
