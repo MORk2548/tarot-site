@@ -141,7 +141,9 @@
         addEventListener('deviceorientation', e => { if (e.gamma != null) mx = Math.max(-.5, Math.min(.5, e.gamma / 60)) });
         function fit() { const w = innerWidth, h = innerHeight, a = w / h, p = Math.max(0, 1 - a); r.setSize(w, h, false); cam.aspect = a; cam.fov = 48 + p * 30; base.z = 8.5 + p * 3; base.ly = 3.1 + p * 1.1; cam.updateProjectionMatrix() }
         addEventListener('resize', fit); fit();
-        const t0 = performance.now(), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+        // ความละเอียดลดเองทีละขั้นถ้าการ์ดจอวาดไม่ทัน (เฟรมเฉลี่ยเกิน 22ms ≈ ต่ำกว่า 45fps) ไม่ปรับกลับขึ้น กันภาพกระพริบไปมา
+        let rp = r.getPixelRatio(), ft = 16, lt = 0;
+        const t0 = performance.now(), io =x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
         // ม่านปิดทับเต็มจอจนกว่าจะกดเปิด ไม่ต้องวาดเต็นท์ที่มองไม่เห็น แค่คอมไพล์ shader ไว้ก่อน ตอนเปิดม่านจะได้ไม่กระตุก
         const cur = document.getElementById('curtain'); r.compile(sc, cam);
         // ผู้ใช้ตั้งค่าลดการเคลื่อนไหว: ฉากนิ่งที่ t=1 ไม่บินกล้อง ไม่ขยับตามเมาส์/การเอียง ไม่สั่นไฟเทียน เหมือนที่ CSS ปิด animation
@@ -165,7 +167,11 @@
             gem.material.emissiveIntensity = brooch.material.emissiveIntensity = 1 + Math.sin(t * 2.5) * .4 + boost * 2;
             fls.forEach(([f, l]) => { const q = rm ? 1 : .85 + Math.random() * .3; f.scale.set(q, 1.7 * q, q); l.intensity = 1.2 * q });
             pts.rotation.y = t * .03; pts.position.y = Math.sin(t * .5) * .1;
-            if (!document.body.classList.contains('ovopen')) r.render(sc, cam);
+            if (!document.body.classList.contains('ovopen')) {
+                const dt = now - lt; lt = now;
+                if (dt < 100) { ft += (dt - ft) * .05; if (ft > 22 && rp > 1) { rp = Math.max(1, rp - .25); r.setPixelRatio(rp); ft = 16 } }
+                r.render(sc, cam)
+            }
             else if (pr && ptc.offsetParent) pr.render(sc, pcam)
         })();
         document.body.classList.add('g3');
