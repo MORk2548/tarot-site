@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tarot-site.2548zaadike.workers.dev/sitemap.xml
+Sitemap: https://mork2548.github.io/tarot-site/sitemap.xml
