@@ -15,7 +15,7 @@ const stub = new Proxy(function () {}, {
 const ctx = vm.createContext({ document: stub, location: stub, history: stub, navigator: stub, innerWidth: 800, innerHeight: 600, devicePixelRatio: 1, addEventListener: stub, scrollTo: stub, matchMedia: stub, setTimeout: () => 0, clearTimeout: stub, setInterval: () => 0, clearInterval: stub, requestAnimationFrame: () => 0, performance: { now: () => 0 } });
 ctx.window = ctx;
 const src = readFileSync(new URL('script.js', root), 'utf8');
-const D = vm.runInContext(`${src}\n;({ C, EN, IMG, AIM, T, V, VX, POS, POSX, ADV, LUCK_C, LUCK_I, GREET, BYE })`, ctx);
+const D = vm.runInContext(`${src}\n;({ C, EN, IMG, AIM, T, V, VX, POS, POSX, ADV, LUCK_C, LUCK_I, GREET, BYE, dailyCards })`, ctx);
 
 const TONES = 3; // 0 good, 1 neutral, 2 careful: reading() picks V/VX/ADV by this index
 const nonEmpty = (s, what) => assert.ok(typeof s === 'string' && s.trim().length > 0, `${what} is empty`);
@@ -72,4 +72,13 @@ test('advice and luck lists are filled', () => {
     assert.ok(list.length > 0, `${name} is empty`);
     list.forEach(s => nonEmpty(s, name));
   }
+});
+
+test('the daily reading draws the same cards all day and different cards on other days', () => {
+  const day = D.dailyCards('2026-12-11', 3);
+  assert.deepEqual(D.dailyCards('2026-12-11', 3), day, 'same day gave different cards');
+  assert.equal(new Set(day.map(x => x.i)).size, 3, 'a card was drawn twice');
+  const days = Array.from({ length: 60 }, (_, k) => JSON.stringify(D.dailyCards(new Date(Date.UTC(2027, 0, 1 + k)).toISOString().slice(0, 10), 3)));
+  assert.equal(new Set(days).size, 60, 'two days drew the same spread');
+  day.concat(...Array.from({ length: 60 }, (_, k) => D.dailyCards(`d${k}`, 3))).forEach(x => assert.ok(Number.isInteger(x.i) && x.i >= 0 && x.i < 78, `card index ${x.i}`));
 });
