@@ -148,7 +148,7 @@ function reading(cs) {
   cs.forEach((x, k) => { const c = C[x.i]; s += c[2] * (x.rev ? -1 : 1); h += `<p><b>${PS()[N][k]} — ${c[1]} ${c[0]}${x.rev ? ' (ไพ่กลับหัว)' : ''}</b><br>${topic == 'aim' ? AIM[x.i][+x.rev] : (x.rev ? c[4] : c[3])}</p>` });
   const t = s > 0 ? 0 : s < 0 ? 2 : 1, st = Math.round(3 + 2 * s / N); window.tentMood && tentMood(t);
   h += `<p class="s">สรุป: ${rnd([V[topic][t], ...VX[topic][t]])}</p>`;
-  h += `<div class="luck"><div><span>ระดับดวง</span><b class="stars">${'★'.repeat(st)}<i>${'★'.repeat(5 - st)}</i></b></div><div><span>สีมงคล</span><b>${rnd(LUCK_C)}</b></div><div><span>เลขนำโชค</span><b>${Math.random() * 10 | 0}${Math.random() * 10 | 0}</b></div><div><span>ไอเท็มเสริมดวง</span><b>${rnd(LUCK_I)}</b></div></div>`;
+  h += `<div class="luck"><div><span>ระดับดวง</span><b class="stars" role="img" aria-label="${st} จาก 5 ดาว">${'★'.repeat(st)}<i>${'★'.repeat(5 - st)}</i></b></div><div><span>สีมงคล</span><b>${rnd(LUCK_C)}</b></div><div><span>เลขนำโชค</span><b>${Math.random() * 10 | 0}${Math.random() * 10 | 0}</b></div><div><span>ไอเท็มเสริมดวง</span><b>${rnd(LUCK_I)}</b></div></div>`;
   h += `<p>🔮 <b>แม่หมอฝากไว้:</b> ${rnd(ADV[t])}</p><small>ไพ่ทาโร่ใช้เพื่อความบันเทิงและเป็นแรงบันดาลใจ ไม่ใช่คำตัดสินอนาคต</small>`;
   rd.innerHTML = h; rd.classList.remove('hide'); rd.scrollTop = 0; $('#readv').classList.add('rd'); rd.focus({ preventScroll: true });
   hint(rnd(BYE))
