@@ -3,8 +3,8 @@
 (function () {
     try {
         const T = window.THREE, cv = document.getElementById('cc'); if (!T || !cv) return;
-        const r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-        r.setClearColor(0, 0); r.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 2));
+        const r = new T.WebGLRenderer({ canvas: cv, antialias: false, alpha: true });
+        r.setClearColor(0, 0); r.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 1));   // วาดซ้อนกับเต็นท์ตอนเปิด ผ้าเรียบไม่ต้องคมเท่าจอ
         const sc = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, .1, 50); cam.position.z = 10;
         sc.add(new T.AmbientLight(0xf0e6ff, .5));
         const d1 = new T.DirectionalLight(0xfff2d8, .75); d1.position.set(-3, 4, 6); sc.add(d1);

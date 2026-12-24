@@ -25,7 +25,9 @@ window.tentReady = new Promise(ready => {
         const envS = new T.Scene(), panel = (c, k, x, y, z, w, h) => { const o = add(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: lin(c).multiplyScalar(k), side: T.DoubleSide }), x, y, z, envS); o.lookAt(0, 0, 0) };
         envS.background = lin(0x120a24);
         panel(0xffe2c0, 7, -4, 4, 5, 2.5, 2.5); panel(0xb080ff, 3, 5, 2, 3, 2, 4); panel(0x9060e0, 2.2, -5, 0, -2, 2, 5); panel(0xffa050, 6, 4, -1, 4, 1.5, 1); panel(0x3a1a70, 1.5, 0, 6, 0, 8, 8);
-        const pmrem = new T.PMREMGenerator(r); sc.environment = pmrem.fromScene(envS, .03).texture; pmrem.dispose();
+        const pmrem = new T.PMREMGenerator(r), ENV = pmrem.fromScene(envS, .03).texture; pmrem.dispose();
+        // เฉพาะโลหะกับผิวมันที่คำนวณภาพสะท้อนจริง ผ้า ผิว ผม ใช้ค่าเฉลี่ยของห้องเดียวกันแทน (ROOM วัดจาก ENV) หน้าตาเท่าเดิมแต่เบากว่า
+        const ROOM = new T.Color(.42, .24, .77), WALL = new T.Color(.2 - .42, .15 - .24, .36 - .77);
 
         // ผนังและเพดานผ้าม่วงสลับดำ ขอบทอง หย่อนเป็นลอนไปรวมกันที่ยอดเต็นท์ วาดเฉพาะด้านใน (BackSide) เพราะจอแนวตั้งกล้องถอยออกไปนอกผนังหน้า
         const G = 16, WR = 3.3, WH = 2.15, TOP = 3.5;
@@ -34,22 +36,23 @@ window.tentReady = new Promise(ready => {
             g.fillStyle = '#b98a3a'; [0, w / 2].forEach(x => { g.fillRect(x - 3, 0, 6, h); g.fillRect(x + 9, 0, 1.5, h) }); g.fillRect(w - 3, 0, 3, h);
             for (let i = 0; i < 26; i++) { const x = 24 + (i * 197 % 464), y = 16 + (i * 283 % 480); star(g, x, y, 3 + i % 4 * 2) }
             moon(g, w / 4, h * .42, 26); star(g, w * .75, h * .5, 26, 8, .4)
-        }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.x = G / 2; return new T.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: new T.Color(.2, .15, .36), side: T.BackSide }) };   // Lambert ลงแสงที่จุดยอด ผนังกินพื้นที่จอมากที่สุดจึงคุ้ม
+        }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.x = G / 2; return new T.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: WALL, side: T.BackSide }) };   // Lambert ลงแสงที่จุดยอด ผนังกินพื้นที่จอมากที่สุดจึงคุ้ม
         surf(G * 24, 10, (u, v) => { const a = u * 2 * Math.PI, R = WR + .05 * Math.sin(a * G * 4) + .05 * Math.sin(a * G) * (1 - v); return [Math.sin(a) * R, v * WH, Math.cos(a) * R] }, cloth());
         surf(G * 16, 16, (u, v) => { const a = u * 2 * Math.PI, R = .12 + (WR - .12) * (1 - v), sag = Math.abs(Math.sin(a * G / 2)); return [Math.sin(a) * R, WH + (TOP - WH) * Math.pow(v, 1.5) - .22 * sag * Math.sin(Math.PI * v), Math.cos(a) * R] }, cloth());
-        surf(G * 24, 4, (u, v) => { const a = u * 2 * Math.PI, d = .16 + .2 * Math.abs(Math.sin(a * G / 2)), R = WR - .06; return [Math.sin(a) * R, WH + .03 - (1 - v) * d, Math.cos(a) * R] }, new T.MeshLambertMaterial({ color: lin(0x43196a), emissive: lin(0x43196a).multiply(new T.Color(.2, .15, .36)), side: T.BackSide }));
-        const gold = M(0xe0b060, { metalness: 1, roughness: .3 });
+        surf(G * 24, 4, (u, v) => { const a = u * 2 * Math.PI, d = .16 + .2 * Math.abs(Math.sin(a * G / 2)), R = WR - .06; return [Math.sin(a) * R, WH + .03 - (1 - v) * d, Math.cos(a) * R] }, new T.MeshLambertMaterial({ color: lin(0x43196a), emissive: lin(0x43196a).multiply(WALL), side: T.BackSide }));
+        const gold = M(0xe0b060, { metalness: 1, roughness: .3, envMap: ENV });
         const hem = []; for (let i = G * 2; i <= G * 10; i++) { const a = i / G / 12 * 2 * Math.PI; hem.push(new T.Vector3(Math.sin(a) * (WR - .07), WH + .03 - .16 - .2 * Math.abs(Math.sin(a * G / 2)), Math.cos(a) * (WR - .07))) }
         add(new T.TubeGeometry(new T.CatmullRomCurve3(hem), G * 10, .012, 5), gold);
 
         // พื้นและพรมลายจักรราศี
-        const rug = add(new T.CircleGeometry(2.3, 64), new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .2, map: tex(1024, 1024, (g, w) => {
+        const rug = add(new T.CircleGeometry(2.3, 64), new T.MeshStandardMaterial({ roughness: .95, emissive: new T.Color(-.33, -.19, -.62), map: tex(1024, 1024, (g, w) => {
             const c = w / 2, ring = (R, l) => { g.lineWidth = l; g.beginPath(); g.arc(c, c, R, 0, 7); g.stroke() };
             g.fillStyle = '#260d40'; g.fillRect(0, 0, w, w); g.strokeStyle = g.fillStyle = '#a87b34';
             [[505, 8], [488, 2], [400, 4], [390, 1.5], [250, 4]].forEach(q => ring(...q));
             for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, C = Math.cos(a), S = Math.sin(a); g.lineWidth = 2; g.beginPath(); g.moveTo(c + C * 250, c + S * 250); g.lineTo(c + C * 390, c + S * 390); g.stroke(); (i % 2 ? star : moon)(g, c + C * 444, c + S * 444, 20) }
         }) }), 0, .004, .5); rug.rotation.x = -Math.PI / 2; rug.receiveShadow = true;
-        const fl = add(new T.CircleGeometry(WR + .2, 48), M(0x120826, { envMapIntensity: .2 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true;
+        rug.material.emissiveMap = rug.material.map;   // หักแสงห้องออกตามลายพรม
+        const fl = add(new T.CircleGeometry(WR + .2, 48), M(0x120826, { emissive: lin(0x120826).multiply(new T.Color(-.33, -.19, -.62)) })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true;
 
         // ดาว พระจันทร์ และโคมแก้วม่วงห้อยจากเพดาน
         const dot = tex(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.25, 'rgba(255,255,255,.45)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64) });
@@ -66,7 +69,7 @@ window.tentReady = new Promise(ready => {
         });
 
         // ไฟ
-        root.add(new T.HemisphereLight(lin(0xa890c0), lin(0x1a0c24), .4));
+        root.add(new T.AmbientLight(ROOM), new T.HemisphereLight(lin(0xa890c0), lin(0x1a0c24), .4));
         const spot = (c, k, x, y, z, ty, ang) => { const l = new T.SpotLight(lin(c), k, 0, ang, .8, 1); l.position.set(x, y, z); l.target.position.set(0, ty, .2); root.add(l, l.target); return l };
         const key = spot(0xffe6d8, 1.15, -1.3, 2.05, 2.6, .95, .5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .004; key.shadow.camera.near = .5; key.shadow.camera.far = 6; key.shadow.radius = 4;
         key.shadow.autoUpdate = false; key.shadow.needsUpdate = true;   // ท่าขยับน้อยมาก วาดเงาครั้งเดียวพอ ประหยัดการวาดโมเดลซ้ำทุกเฟรม
@@ -91,9 +94,11 @@ window.tentReady = new Promise(ready => {
                 if (n in PAINT) { m = o.material = new T.MeshBasicMaterial({ vertexColors: true, side: m.side }); m.name = n; m.color.setScalar(PAINT[n]); if (n == 'Crystal_Glow') glow = m }
                 else if (n in GLOW) m.emissiveIntensity = GLOW[n];
                 if (!/Sleeve_Sheer|Lantern_Glass/.test(n)) { m.side = T.FrontSide; m.shadowSide = T.DoubleSide }   // ผิวปิดทึบ มองไม่เห็นด้านใน ไม่ต้องลงแสงสองด้าน
+                if (m.metalness > .3 || m.roughness < .45) { m.envMap = ENV }
                 if (n == 'Hair_Scalp') m.vertexColors = false;   // ใช้ mesh ร่วมกับหน้าที่ลงสีไว้ แต่ไม่ใช้สีนั้น
                 if (n == 'Eye_Iris') { m.emissive.setScalar(1); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vColor.rgb;') } }
                 if (o.morphTargetDictionary) faces.push(o);
+                if (/Robe|Dress|Chiffon|Scalp/.test(n)) o.renderOrder = .5;   // ผ้าผืนใหญ่อยู่หลังสุด วาดทีหลังจะได้ข้ามส่วนที่ผม มือ และของบนโต๊ะบัง
                 const see = m.transparent || n in PAINT;
                 o.castShadow = !see && !/NoShadow/.test(o.name + o.parent.name); o.receiveShadow = !see; o.frustumCulled = !o.isSkinnedMesh
             });
@@ -122,8 +127,13 @@ window.tentReady = new Promise(ready => {
             sc.fog.near = dist + 1.1; sc.fog.far = dist + 6
         }
         addEventListener('resize', fit); fit();
-        // ความละเอียดลดเองทีละขั้นถ้าการ์ดจอวาดไม่ทัน (เฟรมเฉลี่ยเกิน 22ms ≈ ต่ำกว่า 45fps) ไม่ปรับกลับขึ้น กันภาพกระพริบไปมา และไม่ปรับระหว่างม่านเปิด เพราะการปรับทำให้สะดุดราว 0.1 วินาที
-        let rp = r.getPixelRatio(), ft = 16, lt = 0;
+        // ความละเอียดลดเองทีละขั้นถ้าการ์ดจอวาดไม่ทัน (เฟรมเฉลี่ยเกิน 20ms ≈ ต่ำกว่า 50fps) ไม่ปรับกลับขึ้น กันภาพกระพริบไปมา
+        let rp = r.getPixelRatio(), ft = 14, lt = 0, q = 1, shown = 1;
+        // วาดแค่มุมล่างซ้ายของ canvas (q ส่วน) แล้วให้ CSS ขยายเต็มจอ ลดงานได้ทันทีโดยไม่ต้องสร้าง canvas ใหม่ซึ่งทำให้สะดุดราว 0.1 วินาที
+        const paint = s => {
+            const w = innerWidth * s, h = innerHeight * s; if (s != shown) { shown = s; cv.style.transform = s < 1 ? `scale(${1 / s})` : '' }
+            r.setViewport(0, 0, w, h); r.setScissor(0, 0, w, h); r.setScissorTest(s < 1); r.render(sc, cam); r.setScissorTest(false)
+        };
         const t0 = performance.now(), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
         const cur = document.getElementById('curtain');
         // ผู้ใช้ตั้งค่าลดการเคลื่อนไหว: ฉากนิ่งที่ t=1 ไม่บินกล้อง ไม่ขยับตามเมาส์/การเอียง ไม่สั่นไฟเทียน เหมือนที่ CSS ปิด animation
@@ -142,8 +152,8 @@ window.tentReady = new Promise(ready => {
             faces.forEach(o => { for (const k in face) { const i = o.morphTargetDictionary[k]; if (i != null) o.morphTargetInfluences[i] = k == 'squint' ? face[k] * (1 - face.blink) : face[k] } })
         }
         const HUE = [0xffb060, 0xa868ff, 0xff3a6a].map(lin);   // สีแสงลูกแก้วตามดวง: ดี, กลาง ๆ, ต้องระวัง
-        function frame(now) {
-            const rm = still.matches, t = rm ? 1 : (now - t0) / 1000; cx = rm ? 0 : cx + (mx - cx) * .04; boost *= .985;
+        function frame(now, dt = 14) {
+            const rm = still.matches, t = rm ? 1 : (now - t0) / 1000, ease = s => 1 - Math.exp(-Math.min(dt, 100) * s); cx = rm ? 0 : cx + (mx - cx) * ease(.0029); boost *= 1 - ease(.00108);
             const k = rm || intro < 0 ? 0 : 1 - io(Math.min(1, (now - intro) / 3600));
             cam.position.set(cx * .5 + k * .5, 1.16 + k * .45, dist + k * 1.6); cam.lookAt(0, .98 + k * .2, 0);
             // มือซ้ายเท้าคางอยู่ หัวจึงหันได้แค่เล็กน้อย
@@ -153,22 +163,22 @@ window.tentReady = new Promise(ready => {
             express(t, rm);
             hang.forEach((g, i) => { g.rotation.z = Math.sin(t * .6 + i * 1.7) * .02; g.rotation.y = Math.sin(t * .3 + i) * .5 });
             const p = Math.sin(t * 2) * .12 + boost;
-            bl.color.lerp(HUE[mood], .03); ballHalo.material.color.copy(bl.color); bl.intensity = .8 + p; glow.color.setScalar(1.35 + p * .6); ballHalo.material.opacity = .5 + p * .3;
+            bl.color.lerp(HUE[mood], ease(.0022)); ballHalo.material.color.copy(bl.color); bl.intensity = .8 + p; glow.color.setScalar(1.35 + p * .6); ballHalo.material.opacity = .5 + p * .3;
             flames.forEach((s, i) => { s.material.opacity = .7 + (rm ? 0 : Math.sin(t * 11 + i * 2) * .07 + Math.sin(t * 17 + i * 5) * .05) }); fire.intensity = .75 * flames[0].material.opacity / .7;
             smoke.forEach((s, i) => { const u = (t * .09 + i / smoke.length) % 1; s.position.set(.38 + Math.sin(u * 7 + t * .4) * .035 * u, .885 + u * .55, .56); s.scale.setScalar(.05 + u * .2); s.material.opacity = .16 * Math.sin(Math.PI * u) });
             pts.rotation.y = t * .02; pts.position.y = Math.sin(t * .4) * .05
         }
-        function loop() {
+        function loop(now) {
             requestAnimationFrame(loop);
             // ม่านปิดทับเต็มจอจนกว่าจะกดเปิด ไม่ต้องวาดเต็นท์ที่มองไม่เห็น
             if (cur && !cur.classList.contains('open')) return;
-            const now = performance.now(), dt = now - lt; frame(now);
+            const dt = now - lt, cur3d = document.body.classList.contains('cur3d'); lt = now; frame(now, dt);
             if (!document.body.classList.contains('ovopen')) {
-                lt = now;
-                if (dt < 1000 && !document.body.classList.contains('cur3d')) { ft += (Math.min(dt, 100) - ft) * .05; if (ft > 22 && rp > .75) { rp = Math.max(.75, rp - .25); r.setPixelRatio(rp); ft = 16 } }
-                r.render(sc, cam)
+                // ม่านกำลังเคลื่อน วาดสองฉากพร้อมกัน จึงใช้ภาพหยาบลงชั่วคราว
+                if (dt < 1000 && !cur3d) { ft += (Math.min(dt, 100) - ft) * .03; if (ft > 20 && q > .65) { q -= .1; ft = 14 } }
+                paint(cur3d ? Math.min(q, .6) : q)
             } else if (pt && ptc.offsetParent) {
-                const s = ptc.width / rp; r.setViewport(0, 0, s, s); r.render(sc, pcam); r.setViewport(0, 0, innerWidth, innerHeight);
+                const s = ptc.width / rp; r.setViewport(0, 0, s, s); r.setScissor(0, 0, s, s); r.setScissorTest(true); r.render(sc, pcam); r.setScissorTest(false);
                 pt.drawImage(cv, 0, cv.height - ptc.height, ptc.width, ptc.height, 0, 0, ptc.width, ptc.height)
             }
         }
@@ -185,12 +195,13 @@ window.tentReady = new Promise(ready => {
         }
         // จับเวลาวาดจริงแล้วเลือกความละเอียดให้จบก่อนเปิดม่าน (readPixels บังคับให้รอการ์ดจอวาดเสร็จ)
         function tune() {
-            const g = r.getContext(), px = new Uint8Array(4), cost = () => { const t = performance.now(); r.render(sc, cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return performance.now() - t };
-            for (cost(); rp > 1 && Math.min(cost(), cost(), cost()) > 15; cost()) { rp = Math.max(1, rp - .25); r.setPixelRatio(rp) }
+            const g = r.getContext(), px = new Uint8Array(4), cost = () => { const t = performance.now(); paint(1); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return performance.now() - t };
+            const best = () => { cost(); return Math.min(cost(), cost(), cost(), cost()) }; let ms = best();
+            while (rp > 1 && ms > 10) { rp = Math.max(1, rp - .25); r.setPixelRatio(rp); ms = best() }
         }
         async function model() {
             const res = await fetch('models/fortune_teller.glb.gz'); if (!res.ok) throw new Error('โหลดโมเดลไม่ได้ ' + res.status);
-            const all = +res.headers.get('content-length') || 4e6, rd = res.body.getReader(), parts = []; let got = 0;
+            const all = +res.headers.get('content-length') || 2.5e6, rd = res.body.getReader(), parts = []; let got = 0;
             for (let c; !(c = await rd.read()).done;) { parts.push(c.value); got += c.value.length; window.tentProgress && tentProgress(Math.min(1, got / all)) }
             const b = new Blob(parts), zip = parts[0][0] == 0x1f && parts[0][1] == 0x8b;   // บางเซิร์ฟเวอร์คลาย gzip ให้แล้ว
             return zip ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b.arrayBuffer()
@@ -198,8 +209,8 @@ window.tentReady = new Promise(ready => {
         model().then(b => new Promise((ok, no) => new T.GLTFLoader().parse(b, '', ok, no))).then(async gl => {
             try {
                 setup(gl); await warm(); document.body.classList.add('g3');
-                frame(t0); key.shadow.needsUpdate = true; tune();   // ส่งโมเดลเข้าการ์ดจอไว้ก่อน ตอนเปิดม่านจะได้ไม่กระตุก
-                loop(); ready(true)
+                frame(t0); key.shadow.needsUpdate = true; tune(); lt = performance.now();   // ส่งโมเดลเข้าการ์ดจอไว้ก่อน ตอนเปิดม่านจะได้ไม่กระตุก
+                requestAnimationFrame(loop); ready(true)
             } catch (e) { document.body.classList.remove('g3'); fail(e) }
         }).catch(fail)
     } catch (e) { fail(e) }

@@ -82,7 +82,7 @@ body {
     margin: 30px 12px 0;
     max-width: 580px;
     width: calc(100% - 24px);
-    background: linear-gradient(#24104acc, #120724e6);
+    background: linear-gradient(#24104ad9, #120724eb);
     color: #fff3dc;
     border: 2px solid var(--gold);
     border-radius: 12px;
@@ -90,7 +90,6 @@ body {
     outline-offset: -7px;
     padding: 20px 18px 16px;
     box-shadow: 0 0 0 3px #12061f, 0 10px 30px #000b, inset 0 0 26px #b07cff33;
-    backdrop-filter: blur(4px);
     cursor: default;
     animation: pop .35s
 }
@@ -117,11 +116,11 @@ body {
     bottom: 6px;
     font-size: .7rem;
     color: var(--gold);
-    opacity: 0;
-    animation: nudge .8s ease-in-out infinite alternate
+    opacity: 0
 }
 
 #bubble.done:not(:has(.ch button)):after {
+    animation: nudge .8s ease-in-out infinite alternate;
     opacity: 1
 }
 
@@ -323,24 +322,24 @@ body {
     display: flex;
     gap: var(--g);
     justify-content: center;
+    align-items: flex-start;
     flex-wrap: wrap
 }
 
 .row .c {
     width: var(--rw);
-    height: calc(var(--rw)*1.66);
+    height: auto;
     text-align: center;
-    margin-bottom: 26px;
     position: relative
 }
 
+.row .in {
+    height: calc(var(--rw)*1.66)
+}
+
 .lb {
-    position: absolute;
-    top: 100%;
     /* ยื่นออกได้แค่ครึ่งช่องว่างระหว่างไพ่ ป้ายข้างกันจึงไม่ทับกัน */
-    left: calc(var(--g) / -2);
-    right: calc(var(--g) / -2);
-    margin-top: 6px;
+    margin: 6px calc(var(--g) / -2) 0;
     font-size: .78rem;
     color: var(--gold)
 }
@@ -638,13 +637,22 @@ body {
     border: 2px solid #f2c66d99;
     box-shadow: 0 0 0 6px #12061f88, 0 0 40px #b07cff55, inset 0 0 30px #b07cff33;
     animation: float 4s ease-in-out infinite;
-    transition: opacity .6s, transform .7s cubic-bezier(.5, 0, .2, 1), filter .7s
+    transition: opacity .6s, transform .7s cubic-bezier(.5, 0, .2, 1)
 }
 
 #curtain.open #enter {
     opacity: 0;
-    transform: scale(1.25);
-    filter: blur(8px)
+    transform: scale(1.25)
+}
+
+/* เบลอและเงาแบบ filter ทำให้ภาพสะดุดราว 0.1 วินาทีตอนม่านเริ่มเปิด */
+#curtain.open #enter h1 {
+    filter: none
+}
+
+#curtain.open #enter,
+#curtain.open #enter * {
+    animation: none
 }
 
 @keyframes float {
@@ -689,8 +697,7 @@ body {
     background: linear-gradient(#ffdf8a, #e0a83a 55%, #b87a1e);
     color: #3a1408;
     cursor: pointer;
-    box-shadow: 0 6px 0 #7a4a10, 0 10px 24px #000a;
-    animation: glow 1.8s infinite;
+    box-shadow: 0 6px 0 #7a4a10, 0 0 22px #f2c66dcc;   /* เงาที่ขยับทุกเฟรมทำให้หน้าแรกช้าลงราวหนึ่งในสาม จึงเรืองแสงค้างไว้ */
     transition: transform .12s, box-shadow .12s
 }
 
@@ -726,12 +733,6 @@ body {
 @keyframes shine {
     60%, 100% {
         translate: 120% 0
-    }
-}
-
-@keyframes glow {
-    50% {
-        box-shadow: 0 6px 0 #7a4a10, 0 0 28px #f2c66d
     }
 }
 
@@ -1035,6 +1036,18 @@ body.g3 #pt {
     -webkit-overflow-scrolling: touch
 }
 
+/* มือถือแนวนอน: กล่องคำทำนายเหลือที่ไม่กี่บรรทัด จึงเลื่อนทั้งหน้าแทน */
+@media (max-height:520px) and (orientation:landscape) {
+    #readv.rd {
+        overflow-y: auto
+    }
+
+    #readv #read {
+        flex: none;
+        overflow: visible
+    }
+}
+
 @media (prefers-reduced-motion:reduce) {
     * {
         animation: none !important
@@ -1056,6 +1069,7 @@ body.g3 #gl {
     inset: 0;
     width: 100%;
     height: 100%;
+    transform-origin: 0 100%;
     z-index: 0
 }
 
