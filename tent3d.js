@@ -81,7 +81,7 @@ window.tentReady = new Promise(ready => {
 
         // ค่าที่ .glb เก็บไม่ได้ในรุ่นนี้: ความแรงของแสงในตัว และชิ้นที่สีมาจาก vertex color ล้วน
         const GLOW = { Violet_Glow: 2.2, Crystal_Lightning: 2.4, Eye_Highlight: 1.5, Lantern_Glass: .7, Crystal_Shell: .25, Cat_Eye: .8, Eye_Iris: .5, Candle_Wax: .3 }, PAINT = { Candle_Flame: 1.5, Crystal_Glow: 1.35 };
-        const pick = {}, q0 = {}, flames = [], smoke = [];
+        const pick = {}, q0 = {}, flames = [], smoke = [], faces = [];
         let glow, ballHalo, mood = 1;
         function setup(gl) {
             const at = n => gl.scene.getObjectByName(n).position;
@@ -92,6 +92,7 @@ window.tentReady = new Promise(ready => {
                 else if (n in GLOW) m.emissiveIntensity = GLOW[n];
                 if (n == 'Hair_Scalp') m.vertexColors = false;   // ใช้ mesh ร่วมกับหน้าที่ลงสีไว้ แต่ไม่ใช้สีนั้น
                 if (n == 'Eye_Iris') { m.emissive.setScalar(1); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vColor.rgb;') } }
+                if (o.morphTargetDictionary) faces.push(o);
                 const see = m.transparent || n in PAINT;
                 o.castShadow = !see && !/NoShadow/.test(o.name + o.parent.name); o.receiveShadow = !see; o.frustumCulled = !o.isSkinnedMesh
             });
@@ -110,7 +111,7 @@ window.tentReady = new Promise(ready => {
         window.tentMood = m => { mood = m };
         window.tentIntro = () => { intro = performance.now() };
         // รูปแม่หมอวงกลมเล็กในหน้าคำทำนาย วาดด้วยกล้องจ่อหน้าแล้วคัดลอกลง canvas เล็ก
-        const ptc = document.getElementById('pt'), pt = ptc && ptc.getContext('2d'), pcam = new T.PerspectiveCamera(24, 1, .1, 20); pcam.position.set(-.12, 1.2, 1.25); pcam.lookAt(0, 1.21, .1);
+        const ptc = document.getElementById('pt'), pt = ptc && ptc.getContext('2d'), pcam = new T.PerspectiveCamera(17, 1, .1, 20); pcam.position.set(-.06, 1.25, 1.25); pcam.lookAt(0, 1.25, .1);
         addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5 });
         addEventListener('deviceorientation', e => { if (e.gamma != null) mx = Math.max(-.5, Math.min(.5, e.gamma / 60)) });
         function fit() {
@@ -130,6 +131,15 @@ window.tentReady = new Promise(ready => {
         const go = document.getElementById('go'), DOE = window.DeviceOrientationEvent;
         if (go && DOE && typeof DOE.requestPermission == 'function') go.addEventListener('click', () => { if (!still.matches) DOE.requestPermission().catch(() => { }) }, { once: true });
         const E = new T.Euler(), Q = new T.Quaternion(), turn = (n, x, y, z) => pick[n].quaternion.copy(q0[n]).multiply(Q.setFromEuler(E.set(x, y, z)));
+        // สีหน้าตามดวง: ดี = ยิ้ม, ต้องระวัง = กังวล ค่อย ๆ เปลี่ยน และกะพริบตาทุก 3 ถึง 6 วินาที
+        const face = { blink: 0, squint: 0, smile: 0, worry: 0 }; let nextBlink = 2, last = 0;
+        function express(t, rm) {
+            const ease = rm ? 1 : 1 - Math.exp((last - t) * 3), to = (k, v) => { face[k] += (v - face[k]) * ease }; last = t;
+            to('smile', mood == 0 ? 1 : 0); to('squint', mood == 0 ? .6 : 0); to('worry', mood == 2 ? 1 : 0);
+            if (t > nextBlink + .26) nextBlink = t + 3 + Math.random() * 3;
+            const b = (t - nextBlink) / .26; face.blink = rm || b < 0 ? 0 : Math.min(1, 1.5 * Math.sin(Math.PI * Math.min(1, b)));
+            faces.forEach(o => { for (const k in face) { const i = o.morphTargetDictionary[k]; if (i != null) o.morphTargetInfluences[i] = k == 'squint' ? face[k] * (1 - face.blink) : face[k] } })
+        }
         const HUE = [0xffb060, 0xa868ff, 0xff3a6a].map(lin);   // สีแสงลูกแก้วตามดวง: ดี, กลาง ๆ, ต้องระวัง
         function frame(now) {
             const rm = still.matches, t = rm ? 1 : (now - t0) / 1000; cx = rm ? 0 : cx + (mx - cx) * .04; boost *= .985;
@@ -139,6 +149,7 @@ window.tentReady = new Promise(ready => {
             turn('chest', Math.sin(t * 1.1) * .006, 0, 0);
             turn('head', Math.sin(t * .7) * .012 + (mood == 2 ? .035 : mood ? 0 : -.025), cx * .16, Math.sin(t * .5) * .015);
             turn('handR', Math.sin(t * .9) * .05, Math.sin(t * .6) * .05, 0);
+            express(t, rm);
             hang.forEach((g, i) => { g.rotation.z = Math.sin(t * .6 + i * 1.7) * .02; g.rotation.y = Math.sin(t * .3 + i) * .5 });
             const p = Math.sin(t * 2) * .12 + boost;
             bl.color.lerp(HUE[mood], .03); ballHalo.material.color.copy(bl.color); bl.intensity = .8 + p; glow.color.setScalar(1.35 + p * .6); ballHalo.material.opacity = .5 + p * .3;
