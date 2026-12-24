@@ -4,7 +4,6 @@
     --gold: #f2c66d;
     --ink: #1c1030;
     --plum: #3a1c5e;
-    --red: #8e1b2f;
     --wood: #5a3620;
     box-sizing: border-box;
     padding-top: env(safe-area-inset-top, 0px);
@@ -55,7 +54,7 @@ body {
     position: absolute;
     inset: 0 0 auto;
     height: 60px;
-    background: repeating-linear-gradient(90deg, var(--red) 0 40px, #c9a24a 40px 80px);
+    background: repeating-linear-gradient(90deg, #3a1c6e 0 40px, #c9a24a 40px 80px);
     clip-path: polygon(0 0, 100% 0, 100% 55%, 95% 100%, 90% 55%, 85% 100%, 80% 55%, 75% 100%, 70% 55%, 65% 100%, 60% 55%, 55% 100%, 50% 55%, 45% 100%, 40% 55%, 35% 100%, 30% 55%, 25% 100%, 20% 55%, 15% 100%, 10% 55%, 5% 100%, 0 55%)
 }
 
@@ -554,7 +553,7 @@ body {
 .pn i {
     flex: 1;
     height: calc(100% - var(--h));
-    background: linear-gradient(90deg, #4a0a16 0, #a32036 36%, #d04058 50%, #8e1b2f 64%, #4a0a16 100%);
+    background: linear-gradient(90deg, #170830 0, #43207e 36%, #6a3cb4 50%, #341768 64%, #170830 100%);
     box-shadow: inset 0 -40px 40px #0007;
     transform-origin: 50% 0;
     animation: idle 5s ease-in-out infinite alternate;
@@ -993,8 +992,8 @@ body {
 
 #pt {
     display: none;
-    width: 64px;
-    height: 64px;
+    width: clamp(96px, 18vh, 144px);
+    height: clamp(96px, 18vh, 144px);
     flex: none;
     border-radius: 50%;
     border: 3px solid var(--gold);
@@ -1071,8 +1070,35 @@ body.g3 #teller {
     display: none
 }
 
+/* แม่หมออยู่ครึ่งบน กล่องข้อความอยู่ล่าง ไม่บังหน้า */
 body.g3 #bubble {
-    margin-top: 76px
+    order: 2;
+    margin: 18px 12px 84px
+}
+
+body.g3 #bubble .ch {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr))
+}
+
+/* จอกว้าง: กล่องข้อความอยู่ซ้าย แม่หมออยู่ขวา (ตรงกับ setViewOffset ใน tent3d.js) */
+@media (min-width:900px) and (min-aspect-ratio:5/4) {
+    body.g3 #bubble {
+        position: absolute;
+        left: 4vw;
+        top: 50%;
+        translate: 0 -50%;
+        margin: 0;
+        width: 36vw;
+        max-width: 560px
+    }
+
+    body.g3 #bubble .ch {
+        grid-template-columns: repeat(auto-fill, minmax(165px, 1fr))
+    }
+
+    body.g3 #table {
+        padding-left: 34vw
+    }
 }
 
 body.g3 #table {

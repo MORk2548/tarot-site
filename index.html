@@ -15,13 +15,14 @@
     <meta property="og:title" content="เต็นท์ไพ่ทาโร่ของแม่หมอ · ดูดวงไพ่ทาโร่ออนไลน์">
     <meta property="og:description" content="ดูดวงไพ่ทาโร่ออนไลน์ฟรีกับแม่หมอในเต็นท์ 3D เปิดม่าน สับไพ่ เลือกไพ่ 78 ใบ ทำนายความรัก การงาน การเงิน การเรียน สุขภาพ และดวงรายวัน">
     <meta property="og:url" content="https://mork2548.github.io/tarot-site/">
-    <meta property="og:image" content="https://mork2548.github.io/tarot-site/og.png">
+    <meta property="og:image" content="https://mork2548.github.io/tarot-site/og.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="ม่านกำมะหยี่สีแดงกับป้ายเต็นท์ไพ่ทาโร่">
+    <meta property="og:image:alt" content="แม่หมอสวมฮู้ดม่วงนั่งหลังโต๊ะกับลูกแก้ว ในเต็นท์ไพ่ทาโร่ม่วงทอง">
     <meta name="twitter:card" content="summary_large_image">
     <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&family=Charm:wght@700&display=swap"
         rel="stylesheet">
+    <link rel="preload" href="models/fortune_teller.glb.gz" as="fetch" crossorigin>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -99,7 +100,7 @@
     </section>
     <section id="readv" class="ov hide" tabindex="-1" aria-label="ไพ่ของคุณ">
         <header><b id="rt"> ไพ่ของคุณ</b><button class="pill" id="rshare">🔗 แชร์</button><button class="pill" id="rnew"> ดูดวงใหม่</button></header>
-        <div id="rtalk"><canvas id="pt" width="96" height="96" aria-hidden="true"></canvas><p class="hint" id="rhint" aria-live="polite"></p></div>
+        <div id="rtalk"><canvas id="pt" width="288" height="288" aria-hidden="true"></canvas><p class="hint" id="rhint" aria-live="polite"></p></div>
         <div id="rzone"></div>
         <div id="read" class="hide" tabindex="-1"></div>
     </section>
@@ -112,6 +113,9 @@
     </section>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
         integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"
+        integrity="sha512-7ceL/jbmqBN0LhulOMl+WpzZrUN0FJMpU74JPAnD34pXpP8ZcFwG07TAAS7t9UzYzqEJR0rFGVcc4ptwceXslA=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="tent3d.js"></script>
     <script src="curtain3d.js"></script>

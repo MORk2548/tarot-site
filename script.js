@@ -177,6 +177,7 @@ $('#go').onclick = () => {
   if (window.tentCurtain && document.body.classList.contains('cur3d')) { tentCurtain.open(() => q.style.display = 'none'); return }
   setTimeout(() => q.style.display = 'none', 3600)
 };
-// ปุ่มถูกปิดไว้ใน HTML จนกว่าสคริปต์จะโหลดเสร็จ จะได้ไม่มีใครกดแล้วไม่เกิดอะไรขึ้น
-$('#go').disabled = false; $('#go').textContent = '▶ เปิดม่านเข้าเต็นท์';
+// ปุ่มถูกปิดไว้ใน HTML จนกว่าโมเดลแม่หมอจะโหลดเสร็จ ถ้าโหลดไม่ได้หรือช้าเกิน 30 วินาทีก็เข้าได้เลยด้วยฉาก 2D
+window.tentProgress = p => { if ($('#go').disabled) $('#go').textContent = `⏳ กำลังเตรียมเต็นท์… ${p * 100 | 0}%` };
+Promise.race([window.tentReady, new Promise(f => setTimeout(f, 30000))]).then(() => { $('#go').disabled = false; $('#go').textContent = '▶ เปิดม่านเข้าเต็นท์' });
 reset();

@@ -6,15 +6,15 @@
         const r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
         r.setClearColor(0, 0); r.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 2));
         const sc = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, .1, 50); cam.position.z = 10;
-        sc.add(new T.AmbientLight(0xffe6e6, .5));
+        sc.add(new T.AmbientLight(0xf0e6ff, .5));
         const d1 = new T.DirectionalLight(0xfff2d8, .75); d1.position.set(-3, 4, 6); sc.add(d1);
-        const d2 = new T.DirectionalLight(0xff6a8a, .35); d2.position.set(4, -2, 5); sc.add(d2);
+        const d2 = new T.DirectionalLight(0xb070ff, .3); d2.position.set(4, -2, 5); sc.add(d2);
         const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t };
         const star = (g, x, y, R) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? R * .42 : R; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) } g.fill() };
         const moon = (g, x, y, R) => { g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip(); g.beginPath(); g.arc(x, y, R, 0, 7); g.arc(x + R * .45, y - R * .2, R * .85, 0, 7); g.fill('evenodd'); g.restore() };
         function velvet(g, w, h) {
-            const b = g.createLinearGradient(0, 0, 0, h); b.addColorStop(0, '#6e0a1c'); b.addColorStop(.5, '#a3152e'); b.addColorStop(1, '#7a0c20'); g.fillStyle = b; g.fillRect(0, 0, w, h);
-            for (let i = 0; i < w * h / 90; i++) { g.fillStyle = `rgba(255,${180 + Math.random() * 60 | 0},200,${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 3) }
+            const b = g.createLinearGradient(0, 0, 0, h); b.addColorStop(0, '#1f0a36'); b.addColorStop(.5, '#3f1766'); b.addColorStop(1, '#260c42'); g.fillStyle = b; g.fillRect(0, 0, w, h);
+            for (let i = 0; i < w * h / 90; i++) { g.fillStyle = `rgba(${180 + Math.random() * 60 | 0},170,255,${Math.random() * .06})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 3) }
         }
         // ผ้าม่าน: ขอบด้านใน (u=0) มีแถบเปียทอง ชายล่างมีลายปักดาวกับจันทร์และพู่ทอง
         const panelTex = cvs(512, 1024, (g, w, h) => {
@@ -29,7 +29,7 @@
             for (let x = 40; x < w; x += 102) { g.fillStyle = '#e9c46a'; star(g, x, 72, 18); moon(g, x + 51, 80, 14) }
             for (let x = 0; x < w; x += 7) { const L = 30 + Math.random() * 8, gr = g.createLinearGradient(0, h - 40, 0, h - 40 + L); gr.addColorStop(0, '#fff0b0'); gr.addColorStop(1, '#a8741c'); g.fillStyle = gr; g.fillRect(x, h - 40, 4, L) }
         });
-        const mk = map => new T.MeshPhongMaterial({ map, vertexColors: true, specular: 0x5a2a20, shininess: 28, side: T.DoubleSide, transparent: true, alphaTest: .4 });
+        const mk = map => new T.MeshPhongMaterial({ map, vertexColors: true, specular: 0x3a2a6a, shininess: 28, side: T.DoubleSide, transparent: true, alphaTest: .4 });
         const mat = mk(panelTex), vmat = mk(valTex);
         const LO = innerWidth < 760 || (navigator.hardwareConcurrency || 8) <= 4, NU = LO ? 48 : 80, NV = LO ? 28 : 44, G = new T.Group(); sc.add(G);
         const mesh = (m, nu, nv) => { const g = new T.PlaneGeometry(1, 1, nu, nv); g.setAttribute('color', new T.BufferAttribute(new Float32Array((nu + 1) * (nv + 1) * 3), 3)); G.add(new T.Mesh(g, m)); return g };
