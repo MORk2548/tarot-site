@@ -32,7 +32,7 @@
 ├── script.js       ตรรกะเกม ข้อมูลไพ่ 78 ใบ ความหมาย และคำทำนาย
 ├── tent3d.js       ฉากเต็นท์ 3 มิติ (Three.js)
 ├── curtain3d.js    ม่านเวที 3 มิติ (Three.js)
-├── models/         โมเดลแม่หมอและโต๊ะ (.glb)
+├── models/         โมเดลแม่หมอและโต๊ะ (.glb.gz)
 ├── tests/          เทสต์ตรวจข้อมูลไพ่และคำทำนาย
 ├── README.md
 └── images/cards/   รูปไพ่ 00.webp ถึง 77.webp

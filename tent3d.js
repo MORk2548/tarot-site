@@ -1,4 +1,4 @@
-// ฉาก 3D เต็นท์แม่หมอ (Three.js r128) โมเดลแม่หมอและโต๊ะอยู่ใน models/fortune_teller.glb หน่วยเป็นเมตร พื้นอยู่ที่ y=0
+// ฉาก 3D เต็นท์แม่หมอ (Three.js r128) โมเดลแม่หมอและโต๊ะอยู่ใน models/fortune_teller.glb.gz หน่วยเป็นเมตร พื้นอยู่ที่ y=0
 // ถ้าเปิด WebGL ไม่ได้หรือโหลดโมเดลไม่สำเร็จ เว็บจะใช้ฉาก 2D เดิมต่อ
 // window.tentReady จบเมื่อฉากพร้อม (หรือรู้แล้วว่าใช้ไม่ได้) และเรียก window.tentProgress(0..1) ระหว่างโหลด
 window.tentReady = new Promise(ready => {
@@ -19,7 +19,7 @@ window.tentReady = new Promise(ready => {
         const star = (g, x, y, R, n = 4, q = .3) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n - Math.PI / 2, k = i % 2 ? R * q : R; g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k) } g.fill() };
         const moon = (g, x, y, R) => { g.beginPath(); g.arc(x, y, R, .9, 5.4); g.arc(x + R * .42, y - R * .1, R * .78, 5.0, 1.25, true); g.fill() };
         // ผืนผ้าจากฟังก์ชัน f(u,v) -> [x,y,z]
-        const surf = (nu, nv, f, m) => { const g = new T.PlaneGeometry(1, 1, nu, nv), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, ...f((i % (nu + 1)) / nu, 1 - (i / (nu + 1) | 0) / nv)); g.computeVertexNormals(); const o = add(g, m); o.receiveShadow = true; return o };
+        const surf = (nu, nv, f, m) => { const g = new T.PlaneGeometry(1, 1, nu, nv), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, ...f((i % (nu + 1)) / nu, 1 - (i / (nu + 1) | 0) / nv)); g.computeVertexNormals(); const o = add(g, m); o.receiveShadow = true; o.renderOrder = 1; return o };   // วาดหลังแม่หมอ พิกเซลที่ถูกบังจะได้ไม่ต้องลงแสง
 
         // แสงสะท้อนบนทองและลูกแก้ว: ห้องมืดมีแผงไฟม่วงกับส้ม
         const envS = new T.Scene(), panel = (c, k, x, y, z, w, h) => { const o = add(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: lin(c).multiplyScalar(k), side: T.DoubleSide }), x, y, z, envS); o.lookAt(0, 0, 0) };
@@ -34,10 +34,10 @@ window.tentReady = new Promise(ready => {
             g.fillStyle = '#b98a3a'; [0, w / 2].forEach(x => { g.fillRect(x - 3, 0, 6, h); g.fillRect(x + 9, 0, 1.5, h) }); g.fillRect(w - 3, 0, 3, h);
             for (let i = 0; i < 26; i++) { const x = 24 + (i * 197 % 464), y = 16 + (i * 283 % 480); star(g, x, y, 3 + i % 4 * 2) }
             moon(g, w / 4, h * .42, 26); star(g, w * .75, h * .5, 26, 8, .4)
-        }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.x = G / 2; return new T.MeshStandardMaterial({ map: t, side: T.BackSide, roughness: .85, envMapIntensity: .35 }) };
+        }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.x = G / 2; return new T.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: new T.Color(.2, .15, .36), side: T.BackSide }) };   // Lambert ลงแสงที่จุดยอด ผนังกินพื้นที่จอมากที่สุดจึงคุ้ม
         surf(G * 24, 10, (u, v) => { const a = u * 2 * Math.PI, R = WR + .05 * Math.sin(a * G * 4) + .05 * Math.sin(a * G) * (1 - v); return [Math.sin(a) * R, v * WH, Math.cos(a) * R] }, cloth());
         surf(G * 16, 16, (u, v) => { const a = u * 2 * Math.PI, R = .12 + (WR - .12) * (1 - v), sag = Math.abs(Math.sin(a * G / 2)); return [Math.sin(a) * R, WH + (TOP - WH) * Math.pow(v, 1.5) - .22 * sag * Math.sin(Math.PI * v), Math.cos(a) * R] }, cloth());
-        surf(G * 24, 4, (u, v) => { const a = u * 2 * Math.PI, d = .16 + .2 * Math.abs(Math.sin(a * G / 2)), R = WR - .06; return [Math.sin(a) * R, WH + .03 - (1 - v) * d, Math.cos(a) * R] }, M(0x43196a, { side: T.BackSide, envMapIntensity: .4 }));
+        surf(G * 24, 4, (u, v) => { const a = u * 2 * Math.PI, d = .16 + .2 * Math.abs(Math.sin(a * G / 2)), R = WR - .06; return [Math.sin(a) * R, WH + .03 - (1 - v) * d, Math.cos(a) * R] }, new T.MeshLambertMaterial({ color: lin(0x43196a), emissive: lin(0x43196a).multiply(new T.Color(.2, .15, .36)), side: T.BackSide }));
         const gold = M(0xe0b060, { metalness: 1, roughness: .3 });
         const hem = []; for (let i = G * 2; i <= G * 10; i++) { const a = i / G / 12 * 2 * Math.PI; hem.push(new T.Vector3(Math.sin(a) * (WR - .07), WH + .03 - .16 - .2 * Math.abs(Math.sin(a * G / 2)), Math.cos(a) * (WR - .07))) }
         add(new T.TubeGeometry(new T.CatmullRomCurve3(hem), G * 10, .012, 5), gold);
@@ -90,6 +90,7 @@ window.tentReady = new Promise(ready => {
                 let m = o.material; const n = m.name;
                 if (n in PAINT) { m = o.material = new T.MeshBasicMaterial({ vertexColors: true, side: m.side }); m.name = n; m.color.setScalar(PAINT[n]); if (n == 'Crystal_Glow') glow = m }
                 else if (n in GLOW) m.emissiveIntensity = GLOW[n];
+                if (!/Sleeve_Sheer|Lantern_Glass/.test(n)) { m.side = T.FrontSide; m.shadowSide = T.DoubleSide }   // ผิวปิดทึบ มองไม่เห็นด้านใน ไม่ต้องลงแสงสองด้าน
                 if (n == 'Hair_Scalp') m.vertexColors = false;   // ใช้ mesh ร่วมกับหน้าที่ลงสีไว้ แต่ไม่ใช้สีนั้น
                 if (n == 'Eye_Iris') { m.emissive.setScalar(1); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vColor.rgb;') } }
                 if (o.morphTargetDictionary) faces.push(o);
@@ -121,7 +122,7 @@ window.tentReady = new Promise(ready => {
             sc.fog.near = dist + 1.1; sc.fog.far = dist + 6
         }
         addEventListener('resize', fit); fit();
-        // ความละเอียดลดเองทีละขั้นถ้าการ์ดจอวาดไม่ทัน (เฟรมเฉลี่ยเกิน 22ms ≈ ต่ำกว่า 45fps) ไม่ปรับกลับขึ้น กันภาพกระพริบไปมา
+        // ความละเอียดลดเองทีละขั้นถ้าการ์ดจอวาดไม่ทัน (เฟรมเฉลี่ยเกิน 22ms ≈ ต่ำกว่า 45fps) ไม่ปรับกลับขึ้น กันภาพกระพริบไปมา และไม่ปรับระหว่างม่านเปิด เพราะการปรับทำให้สะดุดราว 0.1 วินาที
         let rp = r.getPixelRatio(), ft = 16, lt = 0;
         const t0 = performance.now(), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
         const cur = document.getElementById('curtain');
@@ -164,19 +165,42 @@ window.tentReady = new Promise(ready => {
             const now = performance.now(), dt = now - lt; frame(now);
             if (!document.body.classList.contains('ovopen')) {
                 lt = now;
-                if (dt < 100) { ft += (dt - ft) * .05; if (ft > 22 && rp > 1) { rp = Math.max(1, rp - .25); r.setPixelRatio(rp); ft = 16 } }
+                if (dt < 1000 && !document.body.classList.contains('cur3d')) { ft += (Math.min(dt, 100) - ft) * .05; if (ft > 22 && rp > .75) { rp = Math.max(.75, rp - .25); r.setPixelRatio(rp); ft = 16 } }
                 r.render(sc, cam)
             } else if (pt && ptc.offsetParent) {
                 const s = ptc.width / rp; r.setViewport(0, 0, s, s); r.render(sc, pcam); r.setViewport(0, 0, innerWidth, innerHeight);
                 pt.drawImage(cv, 0, cv.height - ptc.height, ptc.width, ptc.height, 0, 0, ptc.width, ptc.height)
             }
         }
-        new T.GLTFLoader().load('models/fortune_teller.glb', gl => {
+        // คอมไพล์ shader พร้อมกันเบื้องหลัง ปกติ three r128 คอมไพล์ทีละตัวและหยุดหน้าเว็บรอ (ราว 3.5 วินาทีบนการ์ดจอในตัว)
+        // วิธี: ให้ three สั่งคอมไพล์ครบทุกตัวโดยยังไม่ถามผล รอการ์ดจอบอกว่าเสร็จ แล้วค่อยให้ three ผูกวัสดุใหม่กับโปรแกรมที่พร้อมแล้ว
+        async function warm() {
+            const g = r.getContext(), ext = g.getExtension('KHR_parallel_shader_compile'); if (!ext) return;
+            r.debug.checkShaderErrors = false; g.getProgramParameter = () => 0;
+            try { r.compile(sc, cam) } finally { delete g.getProgramParameter }
+            const ps = r.info.programs.slice(), end = performance.now() + 15000; ps.forEach(p => p.usedTimes++);
+            while (performance.now() < end && !ps.every(p => g.getProgramParameter(p.program, ext.COMPLETION_STATUS_KHR))) await new Promise(f => setTimeout(f, 30));
+            ps.forEach(p => { const U = p.getUniforms().constructor, u = new U(g, p.program); p.getUniforms = () => u });
+            sc.traverse(o => o.material && o.material.dispose())
+        }
+        // จับเวลาวาดจริงแล้วเลือกความละเอียดให้จบก่อนเปิดม่าน (readPixels บังคับให้รอการ์ดจอวาดเสร็จ)
+        function tune() {
+            const g = r.getContext(), px = new Uint8Array(4), cost = () => { const t = performance.now(); r.render(sc, cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return performance.now() - t };
+            for (cost(); rp > 1 && Math.min(cost(), cost(), cost()) > 15; cost()) { rp = Math.max(1, rp - .25); r.setPixelRatio(rp) }
+        }
+        async function model() {
+            const res = await fetch('models/fortune_teller.glb.gz'); if (!res.ok) throw new Error('โหลดโมเดลไม่ได้ ' + res.status);
+            const all = +res.headers.get('content-length') || 4e6, rd = res.body.getReader(), parts = []; let got = 0;
+            for (let c; !(c = await rd.read()).done;) { parts.push(c.value); got += c.value.length; window.tentProgress && tentProgress(Math.min(1, got / all)) }
+            const b = new Blob(parts), zip = parts[0][0] == 0x1f && parts[0][1] == 0x8b;   // บางเซิร์ฟเวอร์คลาย gzip ให้แล้ว
+            return zip ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b.arrayBuffer()
+        }
+        model().then(b => new Promise((ok, no) => new T.GLTFLoader().parse(b, '', ok, no))).then(async gl => {
             try {
-                setup(gl); document.body.classList.add('g3');
-                frame(t0); key.shadow.needsUpdate = true; r.render(sc, cam);   // ส่งโมเดลเข้าการ์ดจอไว้ก่อน ตอนเปิดม่านจะได้ไม่กระตุก
+                setup(gl); await warm(); document.body.classList.add('g3');
+                frame(t0); key.shadow.needsUpdate = true; tune();   // ส่งโมเดลเข้าการ์ดจอไว้ก่อน ตอนเปิดม่านจะได้ไม่กระตุก
                 loop(); ready(true)
             } catch (e) { document.body.classList.remove('g3'); fail(e) }
-        }, e => window.tentProgress && tentProgress(Math.min(1, e.loaded / (e.total || 8.2e6))), fail)
+        }).catch(fail)
     } catch (e) { fail(e) }
 });
