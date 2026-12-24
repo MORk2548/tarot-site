@@ -549,6 +549,11 @@ body {
     filter: drop-shadow(0 8px 14px #000a)
 }
 
+/* ก่อนสคริปต์โหลดเสร็จยังไม่มีผ้าสักกลีบ ใช้ผ้าเรียบบังไว้ก่อน ไม่ให้เห็นฉากสำรอง 2D ข้างหลัง */
+.pn:empty {
+    background: linear-gradient(#0000 60%, #0007), repeating-linear-gradient(90deg, #170830 0, #43207e 36px, #6a3cb4 50px, #341768 64px, #170830 100px)
+}
+
 .pn i {
     flex: 1;
     height: calc(100% - var(--h));
